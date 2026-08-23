@@ -72,6 +72,10 @@ pnpm infra:down
 
 媒体上传与处理链路适合本地开发和 MVP 验证；生产环境还需要可靠的异步任务、病毒/内容探测、CDN、生命周期管理和故障恢复。欢迎提交 Issue 和 Pull Request。
 
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=sihuangtech/sk-content&type=Date)](https://star-history.com/#sihuangtech/sk-content&Date)
+
 ## License
 
 [MIT](LICENSE)
