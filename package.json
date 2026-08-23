@@ -1,0 +1,25 @@
+{
+  "name": "sk-content",
+  "version": "0.1.0",
+  "description": "映迹：图文、短视频与生活灵感的全栈内容平台",
+  "private": true,
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @sk-content/api start:dev",
+    "dev:web": "pnpm --filter @sk-content/web dev",
+    "dev:mobile": "pnpm --filter @sk-content/mobile start",
+    "build": "pnpm --filter @sk-content/api build && pnpm --filter @sk-content/web build",
+    "lint": "pnpm -r --if-present lint",
+    "test": "pnpm --filter @sk-content/api exec jest --runInBand",
+    "db:generate": "pnpm --filter @sk-content/api prisma:generate",
+    "db:migrate": "pnpm --filter @sk-content/api prisma:migrate",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@10.8.0"
+}

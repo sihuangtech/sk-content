@@ -1,0 +1,44 @@
+name: sk-content
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: sk
+      POSTGRES_PASSWORD: sk_local
+      POSTGRES_DB: sk_content
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sk -d sk_content"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "6382:6379"
+    volumes:
+      - redis-data:/data
+  minio:
+    image: quay.io/minio/minio:latest
+    command: server /data --console-address ":9090"
+    environment:
+      MINIO_ROOT_USER: sk_local
+      MINIO_ROOT_PASSWORD: sk_local_secret
+    ports:
+      - "9003:9000"
+      - "9093:9090"
+    volumes:
+      - minio-data:/data
+  minio-init:
+    image: quay.io/minio/mc:latest
+    depends_on:
+      - minio
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["until mc alias set local http://minio:9000 sk_local sk_local_secret; do sleep 1; done; mc mb --ignore-existing local/sk-content; mc anonymous set download local/sk-content"]
+volumes:
+  postgres-data:
+  redis-data:
+  minio-data:

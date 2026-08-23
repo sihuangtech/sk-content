@@ -1,0 +1,147 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum NoteStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+}
+
+enum UploadStatus {
+  PENDING
+  UPLOADED
+  PROCESSING
+  READY
+  FAILED
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  handle       String       @unique
+  displayName  String
+  bio          String?
+  avatarUrl    String?
+  passwordHash String
+  notes        Note[]
+  comments     Comment[]
+  likes        Like[]
+  saves        Save[]
+  uploads      MediaAsset[]
+  following    Follow[]     @relation("Following")
+  followers    Follow[]     @relation("Followers")
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model Note {
+  id          String       @id @default(cuid())
+  authorId    String
+  title       String
+  body        String
+  location    String?
+  coverUrl    String?
+  status      NoteStatus   @default(DRAFT)
+  author      User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  media       MediaAsset[]
+  tags        NoteTag[]
+  comments    Comment[]
+  likes       Like[]
+  saves       Save[]
+  publishedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([authorId, createdAt(sort: Desc)])
+}
+
+model MediaAsset {
+  id        String       @id @default(cuid())
+  ownerId   String
+  noteId    String?
+  kind      MediaKind
+  status    UploadStatus @default(PENDING)
+  objectKey String       @unique
+  publicUrl String?
+  width     Int?
+  height    Int?
+  duration  Int?
+  owner     User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  note      Note?        @relation(fields: [noteId], references: [id], onDelete: SetNull)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([ownerId, createdAt(sort: Desc)])
+}
+
+model Tag {
+  id    String    @id @default(cuid())
+  slug  String    @unique
+  label String
+  notes NoteTag[]
+}
+
+model NoteTag {
+  noteId String
+  tagId  String
+  note   Note   @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([noteId, tagId])
+  @@index([tagId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  noteId    String
+  authorId  String
+  body      String
+  note      Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([noteId, createdAt])
+}
+
+model Like {
+  userId    String
+  noteId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  note      Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, noteId])
+}
+
+model Save {
+  userId    String
+  noteId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  note      Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, noteId])
+}
+
+model Follow {
+  followerId  String
+  followingId String
+  follower    User     @relation("Following", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("Followers", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@id([followerId, followingId])
+}

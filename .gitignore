@@ -1,0 +1,14 @@
+node_modules/
+.env
+.DS_Store
+dist/
+.next/
+.expo/
+coverage/
+apps/api/src/generated/prisma/
+apps/mobile/android/
+apps/mobile/ios/
+apps/api/.agents/
+apps/api/.claude/
+apps/api/.windsurf/
+apps/api/skills-lock.json
